@@ -12,6 +12,7 @@ gem 'herb'
 gem 'http'
 gem 'nokogiri'
 gem 'openssl'
+gem 'ostruct' # stringex requires it; no longer a default gem in Ruby 4
 gem 'ougai'
 gem 'parallel'
 gem 'puma'

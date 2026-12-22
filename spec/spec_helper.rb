@@ -24,6 +24,20 @@ Capybara.register_driver :headless_chrome do |app|
   Capybara::Selenium::Driver.new(app, browser: :chrome, options: options)
 end
 
+# Chrome 159+ rejects Capybara 3.40's wildcard origin on reset; specs only use the one server origin.
+module ChromeResetOrigin
+  def execute_cdp(cmd, params = {})
+    if cmd == 'Storage.clearDataForOrigin' && params[:origin] == '*'
+      server = Capybara.current_session.server
+      return unless server
+
+      params = params.merge(origin: server.base_url)
+    end
+    super
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetOrigin)
+
 Capybara.javascript_driver     = :headless_chrome
 Capybara.default_driver        = :headless_chrome
 Capybara.default_max_wait_time = 5
